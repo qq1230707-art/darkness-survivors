@@ -2,38 +2,155 @@
 <!DOCTYPE html>
 <html lang="zh-TW">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>DARKNESS SURVIVORS</title>
-  <style>
-    body {
-      margin: 0;
-      min-height: 100vh;
-      display: flex;
-      justify-content: center;
-      align-items: center;
-      background: #100b18;
-      color: white;
-      font-family: Arial, sans-serif;
-      text-align: center;
-    }
-
-    h1 {
-      color: #b64cff;
-      font-size: 42px;
-      letter-spacing: 4px;
-    }
-
-    p {
-      color: #aaa;
-    }
-  </style>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>DARKNESS SURVIVORS</title>
+<style>
+* { box-sizing: border-box; }
+body {
+  margin: 0;
+  background: #100b18;
+  color: white;
+  font-family: Arial, sans-serif;
+  overflow: hidden;
+}
+header {
+  text-align: center;
+  padding: 12px;
+  color: #c77aff;
+  letter-spacing: 3px;
+}
+#game {
+  position: relative;
+  width: min(900px, 96vw);
+  height: min(650px, 78vh);
+  margin: auto;
+  border: 3px solid #70408c;
+  background-color: #191326;
+  background-image:
+    linear-gradient(#30213d 1px, transparent 1px),
+    linear-gradient(90deg, #30213d 1px, transparent 1px);
+  background-size: 40px 40px;
+  overflow: hidden;
+}
+#player {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 42px;
+  height: 54px;
+  transform: translate(-50%, -50%);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+.hair {
+  width: 34px;
+  height: 15px;
+  background: #17111d;
+  border: 2px solid #9b65bc;
+  border-radius: 12px 12px 4px 4px;
+}
+.face {
+  width: 25px;
+  height: 18px;
+  background: #f0c7c9;
+  border-radius: 5px;
+  margin-top: -2px;
+}
+.dress {
+  width: 40px;
+  height: 20px;
+  background: #35213f;
+  border: 2px solid #bd83db;
+  clip-path: polygon(20% 0,80% 0,100% 100%,0 100%);
+}
+.backpack {
+  position: absolute;
+  width: 12px;
+  height: 18px;
+  background: #75428d;
+  border-radius: 4px;
+  left: -3px;
+  top: 22px;
+}
+#info {
+  text-align: center;
+  color: #c5a8d9;
+  padding: 12px;
+  font-size: 14px;
+}
+</style>
 </head>
 <body>
-  <main>
-    <h1>DARKNESS SURVIVORS</h1>
-    <p>一場黑暗中的生存之戰，即將開始。</p>
-    <p>GAME DEVELOPMENT - STEP 1</p>
-  </main>
+<header>
+  <h1>DARKNESS SURVIVORS</h1>
+  <div>STUDENT · 五行生存之戰</div>
+</header>
+
+<div id="game">
+  <div id="player">
+    <div class="hair"></div>
+    <div class="face"></div>
+    <div class="dress"></div>
+    <div class="backpack"></div>
+  </div>
+</div>
+
+<div id="info">
+  學生角色 · 經驗值獲得 +30%<br>
+  使用 WASD 或方向鍵移動
+</div>
+
+<script>
+const player = document.getElementById("player");
+const game = document.getElementById("game");
+
+let x = 0;
+let y = 0;
+let facing = 1;
+const speed = 4;
+const keys = {};
+
+function move() {
+  if (keys["w"] || keys["arrowup"]) y -= speed;
+  if (keys["s"] || keys["arrowdown"]) y += speed;
+  if (keys["a"] || keys["arrowleft"]) {
+    x -= speed;
+    facing = -1;
+  }
+  if (keys["d"] || keys["arrowright"]) {
+    x += speed;
+    facing = 1;
+  }
+
+  const maxX = game.clientWidth / 2 - 25;
+  const maxY = game.clientHeight / 2 - 30;
+
+  x = Math.max(-maxX, Math.min(maxX, x));
+  y = Math.max(-maxY, Math.min(maxY, y));
+
+  player.style.left = `calc(50% + ${x}px)`;
+  player.style.top = `calc(50% + ${y}px)`;
+  player.style.transform =
+    `translate(-50%, -50%) scaleX(${facing})`;
+
+  requestAnimationFrame(move);
+}
+
+document.addEventListener("keydown", (e) => {
+  const key = e.key.toLowerCase();
+  if (["arrowup","arrowdown","arrowleft","arrowright"].includes(key)) {
+    e.preventDefault();
+  }
+  keys[key] = true;
+});
+
+document.addEventListener("keyup", (e) => {
+  keys[e.key.toLowerCase()] = false;
+});
+
+move();
+</script>
 </body>
 </html>
